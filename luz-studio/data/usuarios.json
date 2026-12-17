@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "nome": "Erika Laís de Lima Santos",
+    "email": "santos.lais@aluno.uepb.edu.br",
+    "senha": "111111"
+  },
+  {
+    "id": 2,
+    "nome": "Ewellyn Suellen do Nascimento",
+    "email": "nascimento.suellen@aluno.uepb.edu.br",
+    "senha": "122222"
+  },
+  {
+    "id": 3,
+    "nome": "Keyce Valéria Dantas de Oliveira",
+    "email": "keyce.dantas@aluno.uepb.edu.br",
+    "senha": "123333"
+  },
+  {
+    "id": 4,
+    "nome": "Letícia Santos Silva",
+    "email": "leticia.silva1@aluno.uepb.edu.br",
+    "senha": "123444"
+  },
+  {
+    "id": 5,
+    "nome": "Waldenia Faustino Melo",
+    "email": "waldenia.faustino@aluno.uepb.edu.br",
+    "senha": "123456"
+  }
+]

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luz Studio de Beleza</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:640px;margin:auto;padding:16px;background:#fff8f5;color:#3d2730}
+h1{color:#a63d63;text-align:center}
+input,select,button{font:inherit;padding:8px;border:1px solid #d9b3c1;border-radius:6px}
+form{display:grid;gap:8px}
+button{background:#a63d63;color:#fff;cursor:pointer}
+li{list-style:none;background:#fff;border:1px solid #eed5de;border-radius:8px;padding:10px;margin-bottom:8px}
+ul{padding:0}li button{margin:6px 6px 0 0}
+</style>
+</head>
+<body>
+<h1>✨ Luz Studio de Beleza</h1>
+<form id="form">
+  <input id="nome" placeholder="Serviço" required>
+  <input id="preco" type="number" step="0.01" placeholder="Preço (R$)" required>
+  <input id="duracaoMinutos" type="number" placeholder="Duração em minutos" required>
+  <select id="categoria"><option>cabelo</option><option>unhas</option><option>estetica</option><option>maquiagem</option><option>sobrancelhas</option></select>
+  <input id="profissional" placeholder="Profissional" required>
+  <button>Salvar serviço</button>
+</form>
+<p id="aviso" role="status"></p>
+<ul id="lista"></ul>
+<script>
+const $ = id => document.getElementById(id);
+const campos = ['nome','preco','duracaoMinutos','categoria','profissional'];
+let editando = null;
+
+function botao(texto, acao) {
+  const b = document.createElement('button');
+  b.textContent = texto; b.onclick = acao; return b;
+}
+async function carregar() {
+  const servicos = await (await fetch('/servicos')).json();
+  $('lista').replaceChildren(...servicos.map(s => {
+    const li = document.createElement('li');
+    li.textContent = `${s.nome} · R$ ${s.preco.toFixed(2)} · ${s.duracaoMinutos} min · ${s.profissional}`;
+    li.append(document.createElement('br'),
+      botao('Editar', () => { editando = s.id; campos.forEach(c => $(c).value = s[c]); scrollTo(0, 0); }),
+      botao('Excluir', async () => { await fetch('/servicos/' + s.id, {method:'DELETE'}); carregar(); }));
+    return li;
+  }));
+}
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const dados = Object.fromEntries(campos.map(c => [c, $(c).value]));
+  dados.preco = Number(dados.preco);
+  dados.duracaoMinutos = Number(dados.duracaoMinutos);
+  const r = await fetch(editando ? '/servicos/' + editando : '/servicos',
+    {method: editando ? 'PUT' : 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(dados)});
+  const corpo = await r.json();
+  $('aviso').textContent = r.ok ? 'Serviço salvo!' : corpo.erro;
+  if (r.ok) { editando = null; $('form').reset(); carregar(); }
+};
+carregar();
+</script>
+</body>
+</html>
